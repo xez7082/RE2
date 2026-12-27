@@ -2046,8 +2046,8 @@ class ResidentEvilCard extends LitElement {
   }
 
   // ═══════════ WIDGET « DOSSIER » — fiche santé d'une seule personne ═══════════
-  // Style « Dossier S.T.A.R.S. » : un widget = une personne. Pour séparer Patrick
-  // et Sandra, créer deux widgets `dossier` dans deux sous-menus distincts.
+  // Style « Dossier S.T.A.R.S. » : un widget = une personne. Pour séparer deux
+  // personnes, créer deux widgets `dossier` dans deux sous-menus distincts.
   _renderDossierWidget(w, sizeStyle, noBorder=false) {
     const fv  = (eid) => { if(!eid) return null; const s=this.hass?.states[eid]; if(!s) return null; const v=parseFloat(s.state); return isNaN(v)?null:v; };
     const fs  = (eid) => { if(!eid) return null; const s=this.hass?.states[eid]; return s?.state ?? null; };
@@ -2110,7 +2110,7 @@ class ResidentEvilCard extends LitElement {
                         font-size:28px;flex-shrink:0;">👤</div>`}
           <!-- Identité -->
           <div style="flex:1;">
-            <div style="font-size:20px;font-weight:900;color:${cR};letter-spacing:3px;">${w.name||'PATRICK'}</div>
+            <div style="font-size:20px;font-weight:900;color:${cR};letter-spacing:3px;">${w.name||'DOSSIER'}</div>
             <div style="font-size:12px;color:#475569;margin-top:3px;letter-spacing:1px;">DOSSIER MÉDICAL UMBRELLA CORP. · ACTIF</div>
             ${w.archiveId?html`<div style="font-size:11px;color:${cR};opacity:0.6;margin-top:2px;letter-spacing:2px;">N° ${w.archiveId}</div>`:html``}
           </div>
@@ -5571,7 +5571,6 @@ class ResidentEvilCard extends LitElement {
       { name:'Saverne',    x:0.372, y:0.201 },
       { name:'Sélestat',   x:0.437, y:0.493 },
       { name:'Colmar',     x:0.370, y:0.602 },
-      { name:'Ste-Croix-en-Plaine', x:0.403, y:0.645 },
       { name:'Mulhouse',   x:0.353, y:0.801 },
     ];
     // ── Département / contour de la carte ──
@@ -6079,13 +6078,26 @@ class ResidentEvilCard extends LitElement {
       </div>`;
   }
 
+  // Trouve la première entité dont le nom commence par un préfixe (« sensor.niveau_gramine_* »).
+  // Une ville différente donne un nom différent : inutile de l'écrire dans le code.
+  _premiereEntite(motif) {
+    const etats = this.hass?.states || {};
+    this._entitesTrouvees ??= {};
+    const connue = this._entitesTrouvees[motif];
+    if (connue && etats[connue]) return connue;
+    const debut = motif.slice(0, -1);
+    const id = Object.keys(etats).find(e => e.startsWith(debut) && (debut.includes('pollen') || !e.includes('_pollen_')));
+    if (id) this._entitesTrouvees[motif] = id;
+    return id || '';
+  }
+
   _renderWeatherWidget(w, sizeStyle, noBorder=false) {
     const cfg = w.weather_config || {};
-    const E = (k, def) => cfg[k] || def;
+    const E = (k, def) => cfg[k] || (def.endsWith('*') ? this._premiereEntite(def) : def);
     const st = (id) => id && this.hass?.states[id] ? this.hass.states[id] : null;
     const stState = (id) => { const s = st(id); return s ? s.state : null; };
 
-    const wxId = E('weather', 'weather.sainte_croix_en_plaine');
+    const wxId = E('weather', 'weather.*');
     this._refreshForecast(wxId);
     this._wxAnimated = w.animated !== false;
 
@@ -6142,17 +6154,17 @@ class ResidentEvilCard extends LitElement {
       if (col === '#ddd') col = '#555';
       return { l: lbl || ['','Très faible','Faible','Modéré','Élevé','Très élevé'][n] || '?', p: Math.round(n/5*100), col };
     };
-    const qpE = st(E('qp','sensor.qualite_globale_pollen_sainte_croix_en_plaine'));
-    const qaE = st(E('qa','sensor.qualite_globale_sainte_croix_en_plaine'));
+    const qpE = st(E('qp','sensor.qualite_globale_pollen_*'));
+    const qaE = st(E('qa','sensor.qualite_globale_*'));
     const qpL = qpE ? (qpE.attributes['Libellé']||'–') : '–', qpC = qpE ? (qpE.attributes['Couleur']||'#888') : '#888';
     const qaL = qaE ? (qaE.attributes['Libellé']||'–') : '–', qaC = qaE ? (qaE.attributes['Couleur']||'#888') : '#888';
     const polls = [
-      { n:'🌾 Graminées', nk:E('ng','sensor.niveau_gramine_sainte_croix_en_plaine'),   ck:E('cg','sensor.concentration_gramine_sainte_croix_en_plaine') },
-      { n:'🌳 Bouleau',   nk:E('nb','sensor.niveau_bouleau_sainte_croix_en_plaine'),   ck:E('cb','sensor.concentration_bouleau_sainte_croix_en_plaine') },
-      { n:'🌱 Ambroisie', nk:E('na','sensor.niveau_ambroisie_sainte_croix_en_plaine'), ck:E('ca','sensor.concentration_ambroisie_sainte_croix_en_plaine') },
-      { n:'🌲 Aulne',     nk:E('nu','sensor.niveau_aulne_sainte_croix_en_plaine'),     ck:E('cu','sensor.concentration_aulne_sainte_croix_en_plaine') },
-      { n:'🌿 Armoise',   nk:E('nr','sensor.niveau_armoise_sainte_croix_en_plaine'),   ck:E('crr','sensor.concentration_armoise_sainte_croix_en_plaine') },
-      { n:'🫒 Olivier',   nk:E('no','sensor.niveau_olivier_sainte_croix_en_plaine'),   ck:E('co','sensor.concentration_olivier_sainte_croix_en_plaine') },
+      { n:'🌾 Graminées', nk:E('ng','sensor.niveau_gramine_*'),   ck:E('cg','sensor.concentration_gramine_*') },
+      { n:'🌳 Bouleau',   nk:E('nb','sensor.niveau_bouleau_*'),   ck:E('cb','sensor.concentration_bouleau_*') },
+      { n:'🌱 Ambroisie', nk:E('na','sensor.niveau_ambroisie_*'), ck:E('ca','sensor.concentration_ambroisie_*') },
+      { n:'🌲 Aulne',     nk:E('nu','sensor.niveau_aulne_*'),     ck:E('cu','sensor.concentration_aulne_*') },
+      { n:'🌿 Armoise',   nk:E('nr','sensor.niveau_armoise_*'),   ck:E('crr','sensor.concentration_armoise_*') },
+      { n:'🫒 Olivier',   nk:E('no','sensor.niveau_olivier_*'),   ck:E('co','sensor.concentration_olivier_*') },
     ];
 
     // ── vigilance ──
@@ -6315,7 +6327,7 @@ class ResidentEvilCard extends LitElement {
                     display:flex;justify-content:space-between;align-items:center;">
           <div>
             <div style="font-size:15px;letter-spacing:2px;color:var(--re-wa);">PRÉVISIONS SOLAIRES — CENTRE ALSACE</div>
-            <div style="font-size:15px;color:var(--re-wa);margin-top:2px;">STE-CROIX-EN-PLAINE · 48.009°N 7.405°E</div>
+            <div style="font-size:15px;color:var(--re-wa);margin-top:2px;">${(this.hass?.config?.location_name || 'MA COMMUNE').toUpperCase()}</div>
           </div>
           <div style="font-size:15px;color:var(--re-wg);border:1px solid var(--re-wg);padding:3px 10px;border-radius:2px;">
             ✓ SOLCAST ACTIF
@@ -6749,7 +6761,7 @@ class ResidentEvilCard extends LitElement {
         <div style="background:#0a0700;border-bottom:1px solid ${cA}15;padding:9px 14px;
                     display:flex;justify-content:space-between;align-items:center;">
           <div>
-            <div style="font-size:14px;letter-spacing:2px;color:${cA};">${w.header_title||'CENTRALE SOLAIRE — COMPLEXE SAINTE-CROIX'}</div>
+            <div style="font-size:14px;letter-spacing:2px;color:${cA};">${w.header_title||'CENTRALE SOLAIRE — RÉSIDENCE'}</div>
             <div style="font-size:12px;color:${cD};margin-top:2px;">${w.header_sub||'3 INSTALLATIONS · SURVEILLANCE TEMPS RÉEL'}</div>
           </div>
           <div style="font-size:12px;color:${cG};border:1px solid ${cG}33;padding:3px 10px;border-radius:2px;">
@@ -8363,7 +8375,6 @@ class ResidentEvilCardEditor extends LitElement {
       { name:'Saverne',             lat:'48.741', lon:'7.362',  temp_entity:'' },
       { name:'Sélestat',            lat:'48.259', lon:'7.453',  temp_entity:'' },
       { name:'Colmar',              lat:'48.079', lon:'7.359',  temp_entity:'' },
-      { name:'Ste-Croix-en-Plaine', lat:'48.009', lon:'7.405',  temp_entity:'' },
       { name:'Mulhouse',            lat:'47.750', lon:'7.336',  temp_entity:'' },
     ];
     const cities = wg.cities && wg.cities.length ? wg.cities : [];
@@ -8382,7 +8393,7 @@ class ResidentEvilCardEditor extends LitElement {
         ${cities.length === 0 ? html`
           <div style="font-size:12px;color:#64748b;font-style:italic;margin-bottom:8px;">
             Villes par défaut actives (Strasbourg, Saverne, Sélestat, Colmar,
-            Ste-Croix-en-Plaine, Mulhouse). Clique "Modifier les villes" pour personnaliser.
+            Mulhouse). Clique "Modifier les villes" pour personnaliser.
           </div>
           ${this._btn('✏ Modifier les villes', () => editCities(() => {}), '#334155')}` : html`
           <div style="display:flex;flex-direction:column;gap:8px;max-height:400px;overflow-y:auto;padding-right:4px;">
@@ -8398,11 +8409,11 @@ class ResidentEvilCardEditor extends LitElement {
                 <div style="display:grid;grid-template-columns:1fr 1fr 2fr;gap:6px;">
                   <div>
                     <div style="font-size:11px;color:#94a3b8;margin-bottom:2px;">Latitude</div>
-                    ${this._txt(c.lat, v => editCities(arr => { arr[idx].lat = v; }), 'ex: 48.009')}
+                    ${this._txt(c.lat, v => editCities(arr => { arr[idx].lat = v; }), 'ex: 48.573')}
                   </div>
                   <div>
                     <div style="font-size:11px;color:#94a3b8;margin-bottom:2px;">Longitude</div>
-                    ${this._txt(c.lon, v => editCities(arr => { arr[idx].lon = v; }), 'ex: 7.405')}
+                    ${this._txt(c.lon, v => editCities(arr => { arr[idx].lon = v; }), 'ex: 7.752')}
                   </div>
                   <div>
                     <div style="font-size:11px;color:#94a3b8;margin-bottom:2px;">Capteur température (optionnel)</div>
@@ -9258,18 +9269,18 @@ class ResidentEvilCardEditor extends LitElement {
                     button:{type:'button',widthPct:24,heightPx:110,color:'#22d3ee',action:'toggle',show_state:true,style:'default'},
                     foundry:{type:'foundry',widthPct:100,heightPx:260,noBorder:true,foundry_yaml:''},
                     alsace_meteo:{type:'alsace_meteo',widthPct:100,heightPx:420,noBorder:true,
-                      weather_entity:'weather.sainte_croix_en_plaine',
+                      weather_entity:'',
                       uv_entity:'sensor.colmar_uv',
                       rain_entity:'sensor.colmar_daily_precipitation',
-                      pollen_global_entity:'sensor.qualite_globale_pollen_sainte_croix_en_plaine',
-                      pollen_g_entity:'sensor.niveau_gramine_sainte_croix_en_plaine',
-                      pollen_b_entity:'sensor.niveau_bouleau_sainte_croix_en_plaine',
-                      pollen_a_entity:'sensor.niveau_ambroisie_sainte_croix_en_plaine',
-                      pollen_u_entity:'sensor.niveau_aulne_sainte_croix_en_plaine',
-                      pollen_r_entity:'sensor.niveau_armoise_sainte_croix_en_plaine',
-                      pollen_o_entity:'sensor.niveau_olivier_sainte_croix_en_plaine'},
+                      pollen_global_entity:'',
+                      pollen_g_entity:'',
+                      pollen_b_entity:'',
+                      pollen_a_entity:'',
+                      pollen_u_entity:'',
+                      pollen_r_entity:'',
+                      pollen_o_entity:''},
                     shape:{type:'shape',widthPct:15,heightPx:120,shape:'hexagon',size:64,filled:true,color:'#ef4444',label:'Statut'},
-                    weather:{type:'weather',widthPct:100,heightPx:530,noBorder:true,animated:true,weather_config:{weather:'weather.sainte_croix_en_plaine'}},
+                    weather:{type:'weather',widthPct:100,heightPx:530,noBorder:true,animated:true,weather_config:{weather:''}},
                     dossier:{type:'dossier',widthPct:48,heightPx:470,name:'Nouvelle personne',weight_entity:'',weight_start:'',weight_ideal:'',
                       sensors:[
                         {cat:'forme',entity:'sensor.exemple_pas',name:'Pas',unit:''},
