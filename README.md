@@ -113,8 +113,6 @@ tuiles animées et alertes de sécurité.
 
 Grille de caméras avec chargement par jeton et rafraîchissement automatique.
 
-![Caméra](https://raw.githubusercontent.com/xez7082/RE2/main/img/camera.png)
-
 ---
 
 ## 🖥️ Serveurs
@@ -176,11 +174,6 @@ Toutes les entités du widget solaire sont éditables depuis l'onglet **STRUCTUR
 
 ## 📍 Tracker de présence
 
-| Vue | Aperçu |
-|-----|--------|
-| Radar de présence | ![Tracker](https://raw.githubusercontent.com/xez7082/RE2/main/img/tracker.png) |
-| Carte de présence | ![Carte](https://raw.githubusercontent.com/xez7082/RE2/main/img/tracker-carte.png) |
-
 Position, distance au domicile, batterie, Wi-Fi, Bluetooth et carte interactive.
 
 ---
@@ -193,8 +186,6 @@ avec compte à rebours de cycle, carte de l'aspirateur et notifications vocales.
 | Vue | Aperçu |
 |-----|--------|
 | Électroménagers | ![Électro](https://raw.githubusercontent.com/xez7082/RE2/main/img/equipement-electro.png) |
-| Robots | ![Robots](https://raw.githubusercontent.com/xez7082/RE2/main/img/equipement-robots.png) |
-| Robots (détail) | ![Robots détail](https://raw.githubusercontent.com/xez7082/RE2/main/img/equipement-robots1.png) |
 | Atelier | ![Atelier](https://raw.githubusercontent.com/xez7082/RE2/main/img/equipement-atelier.png) |
 
 ---
