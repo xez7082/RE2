@@ -9390,7 +9390,7 @@ window.customCards = window.customCards || [];
 if (!window.customCards.some(c => c.type === 'resident-evil-card')) {
   window.customCards.push({
     type: 'resident-evil-card',
-    name: 'Resident Evil Card',
+    name: 'Nexus RE2',
     description: 'HUD Umbrella — zones, caméras, serveurs, spa, solaire, santé, tracker',
     preview: false,
   });
